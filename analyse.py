@@ -1,0 +1,38 @@
+import argparse
+
+from modules.Log_Reader import LogReader
+
+def main():
+    #construction d'un objet
+    parser = argparse.ArgumentParser(description="Script d'analyse de logs")
+    #ajouter la méthode add_argument à cet objet 
+    #ajouter argument obligatoire
+    parser.add_argument(
+        "repertoire", help="Chemin vers le repertoire qui contient les fichiers de logs", type=str
+    )
+    #recuperer les parametres passées dans l'appel de mon script
+    args = parser. parse_args()
+
+    #creer une instance de LogReader avec le chemin du répertoire
+    lecteur = LogReader(args.repertoire)
+
+    #trouver tous les fichiers de logs dans le repertoire
+    fichiers_logs = lecteur.trouver_fichiers_logs()
+
+    # si des fichiers de logs sont trouvés, les lire un par un 
+    if fichiers_logs:
+        for fichier_log in fichiers_logs:
+            print(f"\nLecture du fichier : {fichier_log}")
+            lecteur.lire_logs(fichier_log) #lire le fichier de logs
+
+        # afficher les lignes lues
+        lecteur.afficher_lignes_lues()
+    else:
+        print(f"Aucun fichier de logs trouvé dans le répertoire.")   
+
+
+
+#s'assurer que la fonction main est executée que lorsque le fichier a été appellé comme script
+if __name__ == "__main__":
+    main()
+
