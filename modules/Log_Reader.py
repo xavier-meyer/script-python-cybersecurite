@@ -1,4 +1,5 @@
 import os
+import fnmatch
 
 class LogReader:
     def __init__(self, repertoire):
@@ -8,7 +9,7 @@ class LogReader:
         self.repertoire = repertoire
         self.lignes_lues = [] #attribut d'instance pour stocker des lignes
  
-    def trouver_fichiers_logs(self, extension=".log"):
+    def trouver_fichiers_logs(self, pattern="secure*"):
         """
         Parcourt un dossier et renvoie une liste de fichiers de l'extension spécifiée
 
@@ -26,7 +27,8 @@ class LogReader:
             #La méthode os.listdir() en Python est utilisée pour obtenir la liste des fichiers et des répertoires présents dans un répertoire donné
             #Elle renvoie une liste contenant les noms des fichiers et des répertoires présents dans le répertoire spécifié
             for fichier in os.listdir(self.repertoire):
-                if fichier.endswith(extension):
+                # comparer chaque fichier du repertoire avec le pattern envoyé en argument
+                if fnmatch.fnmatch(fichier, pattern):
                     #nous utilisons une compréhension de liste pour obtenir le chemin complet de chaque élément en les concaténant avec le chemin d'origine à l'aide de os.path.join()
                     fichiers_logs.append(os.path.join(self.repertoire, fichier))
             return fichiers_logs

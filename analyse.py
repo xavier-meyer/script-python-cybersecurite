@@ -10,14 +10,17 @@ def main():
     parser.add_argument(
         "repertoire", help="Chemin vers le repertoire qui contient les fichiers de logs", type=str
     )
+    parser.add_argument(
+        "--pattern", help="Pattern pour filtrer les fichiers de log(par défaut 'secure*')", type=str, default="secure*"
+    )
     #recuperer les parametres passées dans l'appel de mon script
     args = parser. parse_args()
 
     #creer une instance de LogReader avec le chemin du répertoire
     lecteur = LogReader(args.repertoire)
 
-    #trouver tous les fichiers de logs dans le repertoire
-    fichiers_logs = lecteur.trouver_fichiers_logs()
+    #trouver tous les fichiers de logs correspondant au pattern dans le repertoire
+    fichiers_logs = lecteur.trouver_fichiers_logs(pattern=args.pattern)
 
     # si des fichiers de logs sont trouvés, les lire un par un 
     if fichiers_logs:
@@ -28,7 +31,7 @@ def main():
         # afficher les lignes lues
         lecteur.afficher_lignes_lues()
     else:
-        print(f"Aucun fichier de logs trouvé dans le répertoire.")   
+        print(f"Aucun fichier de logs correspondant au pattern '{args.pattern}' n'a été trouvé dans le répertoire.")
 
 
 
