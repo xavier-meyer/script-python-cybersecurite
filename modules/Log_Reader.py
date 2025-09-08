@@ -1,5 +1,7 @@
 import os
 import fnmatch
+import re
+import pandas as pd #importer Pandas pour utiliser les DataFrames
 
 class LogReader:
     def __init__(self, repertoire):
@@ -7,8 +9,8 @@ class LogReader:
         Constructeur qui va initialiser l'objet avec le chemin du repertoire contenant les fichiers
         """
         self.repertoire = repertoire
-        self.lignes_lues = [] #attribut d'instance pour stocker des lignes
- 
+        self.lignes_extraites = [] # Liste pour accumuler les lignes extraites
+        self.df_logs = pd.DataFrame(columns=['DateHeure', 'Evenement', 'Utilisateur', 'AdresseIp']) # DataFrame pour stocker les informations extraites
     def trouver_fichiers_logs(self, pattern="secure*"):
         """
         Parcourt un dossier et renvoie une liste de fichiers de l'extension spécifiée
@@ -37,32 +39,61 @@ class LogReader:
             return []
 
 
-    def lire_logs(self, fichier_log):
+    def lire_et_extraire_logs(self, fichier_log):
         # documentation automatique
         """
-        Lit un fichier de logs et renvoie son contenu sous forme de liste de lignes.
+        Lit un fichier de logs ligne par ligne, extrait les informations clés avec une regex,
+        et stocke ces informations dans une liste de dictionnaires.
 
         paramètres :
         fichier_log (str) : Chemin vers le fichier des logs à lire.
         """
+
+        regex = r"([A-Za-z]{3} \d{2} \d{2}:\d{2}:\d{2}) (\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}) .* (Invalid user|Failed password) (\w+) from (\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})"
+
         try:
             with open(fichier_log, 'r') as f:
-                self.lignes_lues = f.readlines()
-            print(f"Le fichier {fichier_log} a été lu avec succès. ")
-        except FileNotFoundError:
-            print(f"Erreur : Le fichier {fichier_log} n'a pas été trouvé. ")
-            self.lignes_lues = [] #réinitialiser en cas d'erreur
+                for ligne in f:
+                    match = re.search(regex, ligne)
+                if match:
+                    date_heure = match.group(1)
+                    evenement = match.group(2)
+                    utilisateur = match.group(3)
+                    adresse_ip = match.group(4)
 
-    def afficher_lignes_lues(self):
+                    # Accumuler les informations sous forme de dictionnaire dans une liste    
+                    nouvelle_ligne = {
+                        'DateHeure' : date_heure,
+                        'Evenement' : evenement,
+                        'Utilisateur' : utilisateur,
+                        'AdresseIp' : adresse_ip
+                    }
+                    self.lignes_extraites.append(nouvelle_ligne)
+
+            print(f"Le fichier {fichier_log} a été lu et les informations ont été extraites avec succès.")
+
+        except FileNotFoundError:
+            print(f"Erreur: Le fichier {fichier_log} n'a pas été trouvé")    
+
+    def creer_dataframes(self):
         """
-        Affiche le nombre de lignes lues et les premières lignes du fichier.
-        """        
-        if self.lignes_lues:
-            print(f"Nombre de lignes lues: {len(self.lignes_lues)}")
-            print(f"Premières lignes du fichier :")
-            #afficher les 5 premières lignes pour donner un apercu
-            for ligne in self.lignes_lues[:5]:
-                print(ligne.strip())
+        Crée un DataFrame Pandas à partir des lignes extraites et l'affecte à l'attribut df_logs.       
+        """
+        if self.lignes_extraites:
+            self.df_logs = pd.DataFrame(self.lignes_extraites)
+            self.lignes_extraites.clear() #effacer la liste des lignes extraites
+            print("Le DataFrame a été crée avec succès.")
         else:
-            print("Aucune ligne n'a été lue")        
+            print("Aucune ligne n'a été extraite. Le DataFrame est vide.")   
+
+    def afficher_dataframe(self):
+        """
+        Afficher le DataFrame contenant les informations extraites des logs.
+
+        """
+
+        print("\nDataFrame des logs extraits:")
+        print(self.df_logs)
+        
+                
 
