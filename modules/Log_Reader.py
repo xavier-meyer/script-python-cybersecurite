@@ -55,20 +55,20 @@ class LogReader:
             with open(fichier_log, 'r') as f:
                 for ligne in f:
                     match = re.search(regex, ligne)
-                if match:
-                    date_heure = match.group(1)
-                    evenement = match.group(2)
-                    utilisateur = match.group(3)
-                    adresse_ip = match.group(4)
+                    if match:
+                        date_heure = match.group(1)
+                        evenement = match.group(2)
+                        utilisateur = match.group(3)
+                        adresse_ip = match.group(4)
 
-                    # Accumuler les informations sous forme de dictionnaire dans une liste    
-                    nouvelle_ligne = {
-                        'DateHeure' : date_heure,
-                        'Evenement' : evenement,
-                        'Utilisateur' : utilisateur,
-                        'AdresseIp' : adresse_ip
-                    }
-                    self.lignes_extraites.append(nouvelle_ligne)
+                        # Accumuler les informations sous forme de dictionnaire dans une liste    
+                        nouvelle_ligne = {
+                            'DateHeure' : date_heure,
+                            'Evenement' : evenement,
+                            'Utilisateur' : utilisateur,
+                            'AdresseIp' : adresse_ip
+                        }
+                        self.lignes_extraites.append(nouvelle_ligne)
 
             print(f"Le fichier {fichier_log} a été lu et les informations ont été extraites avec succès.")
 

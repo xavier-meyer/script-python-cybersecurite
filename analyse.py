@@ -22,17 +22,20 @@ def main():
     #trouver tous les fichiers de logs correspondant au pattern dans le repertoire
     fichiers_logs = lecteur.trouver_fichiers_logs(pattern=args.pattern)
 
-    # si des fichiers de logs sont trouvés, les lire un par un 
+    # si des fichiers de logs sont trouvés, les lire un par un et extraire les informations
     if fichiers_logs:
         for fichier_log in fichiers_logs:
             print(f"\nLecture du fichier : {fichier_log}")
-            lecteur.lire_logs(fichier_log) #lire le fichier de logs
+            lecteur.lire_et_extraire_logs(fichier_log) #lire et extraire les informations du fichier de logs
 
-        # afficher les lignes lues
-        lecteur.afficher_lignes_lues()
+        # Créer le Dataframe une fois que tous les fichiers ont été lus
+        lecteur.creer_dataframes()
+
+        # Afficher le Dataframe contenant les informations extraites
+        lecteur.afficher_dataframe()
+      
     else:
         print(f"Aucun fichier de logs correspondant au pattern '{args.pattern}' n'a été trouvé dans le répertoire.")
-
 
 
 #s'assurer que la fonction main est executée que lorsque le fichier a été appellé comme script
