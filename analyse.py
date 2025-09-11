@@ -1,6 +1,6 @@
 import argparse
-
 from modules.Log_Reader import LogReader
+from modules.log_analyzer import LogAnalyzer
 
 def main():
     #construction d'un objet
@@ -13,6 +13,7 @@ def main():
     parser.add_argument(
         "--pattern", help="Pattern pour filtrer les fichiers de log(par défaut 'secure*')", type=str, default="secure*"
     )
+    parser.add_argument("--seuil", help="Seuil d'alerte pour les adresses IP suspectes", type=int, default=100)
     #recuperer les parametres passées dans l'appel de mon script
     args = parser. parse_args()
 
@@ -31,8 +32,14 @@ def main():
         # Créer le Dataframe une fois que tous les fichiers ont été lus
         lecteur.creer_dataframes()
 
-        # Afficher le Dataframe contenant les informations extraites
-        lecteur.afficher_dataframe()
+        # Créer une instance de LogAnalyzer pour analyser les logs
+        analyseur = LogAnalyzer(lecteur.df_logs)
+
+        # Analyser la fréquence des adresses IP
+        analyseur.analyser_frequence_ips(seuil_alerte=args.seuil)
+
+        # Afficher le DataFrame contenant les informations extraites
+        #lecteur.afficher_dataframe()
       
     else:
         print(f"Aucun fichier de logs correspondant au pattern '{args.pattern}' n'a été trouvé dans le répertoire.")
