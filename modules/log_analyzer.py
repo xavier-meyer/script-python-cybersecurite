@@ -12,27 +12,37 @@ class LogAnalyzer:
         """
         self.df_logs = df_logs
 
-    def analyser_frequence_ips(self, seuil_alerte = 100):    
+    def analyser_frequence_ips(self, intervalle_temps='1min', seuil_alerte = 10):    
         """
         Analyse la fréquence d'apparition des adresses IP dans les logs.
-        Détecte les adresses IP suspectes dépassant un seuil d'alerte.
+        Détecte les adresses IP suspectes qui se connectent trop souvent de manière trop rapprochées.
 
         Paramètres :
-        seuil_alerte (int) : Nombre de requêtes au-delà duquel une adresse IP est considérée comme suspecte.
+        intervalle_temps (str) : Intervalle de temps pour l'analyse (par ex: '1min' pour une minute).
+        seuil_alerte (int) : Nombre d'accès au-delà duquel une adresse IP est considérée comme suspecte.
         """
 
         if not self.df_logs.empty:
-            # Compter le nombre d'occurences de chaque adresse IP
-            frequence_ips = self.df_logs['AdresseIp'].value_counts()
+            #  Convertir la colonne 'Date/Heure' en datetime si ce n'est pas déjà fait
+            try:
+                self.df_logs['DateHeure'] = pd.to_datetime(self.df_logs['DateHeure'], format='%b %d %H:%M:%S')
+            except Exception as e:
+                print(f"Erreur lors de la conversion des dates : {e}")    
+                return
+            
+            # Grouper par adresse IP et intervalle de temps
+            acces_par_ip = self.df_logs.set_index('DateHeure').groupby(
+                [pd.Grouper(freq=intervalle_temps), 'AdresseIp']
+            ).size()    
          
             # Filtrer les adresses IP qui dépassent le seuil d'alerte
-            ips_suspectes = frequence_ips[frequence_ips > seuil_alerte]
+            acces_suspects = acces_par_ip[acces_par_ip > seuil_alerte]
 
-                # Afficher les adresses IP suspectes
-            if not ips_suspectes.empty:
-                print(f"\nAdresses IP suspectes dépassant le seuil de {seuil_alerte} requêtes :")
-                print(ips_suspectes)
+                # Afficher les résultats
+            if not acces_suspects.empty:
+                print(f"\nAccès suspects détectés (plus de {seuil_alerte} accès par IP dans {intervalle_temps}) :")
+                print(acces_suspects)
             else:
-                print(f"Aucune adresse IP n'a dépassé le seuil de {seuil_alerte} requêtes.")
+                print(f"Aucun accès suspect détecté dans l'intervalle de{intervalle_temps}.")
         else:
-            print("Le DataFrame est vide. Assurez-vous d'avoir lu et extrait les logs avant d'analyser les IPs.")
+            print("Le DataFrame est vide. Veuillez charger les logs avant l'analyse.")

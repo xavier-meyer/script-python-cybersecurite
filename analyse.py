@@ -14,6 +14,7 @@ def main():
         "--pattern", help="Pattern pour filtrer les fichiers de log(par défaut 'secure*')", type=str, default="secure*"
     )
     parser.add_argument("--seuil", help="Seuil d'alerte pour les adresses IP suspectes", type=int, default=100)
+    parser.add_argument("--intervalle", help="Intervalle de temps pour l'analyse des accès (par défaut '1min')", type=str, default="1min")
     #recuperer les parametres passées dans l'appel de mon script
     args = parser. parse_args()
 
@@ -36,7 +37,7 @@ def main():
         analyseur = LogAnalyzer(lecteur.df_logs)
 
         # Analyser la fréquence des adresses IP
-        analyseur.analyser_frequence_ips(seuil_alerte=args.seuil)
+        analyseur.analyser_frequence_ips(intervalle_temps=args.intervalle, seuil_alerte=args.seuil)
 
         # Afficher le DataFrame contenant les informations extraites
         #lecteur.afficher_dataframe()
