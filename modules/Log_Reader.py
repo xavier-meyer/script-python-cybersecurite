@@ -49,8 +49,9 @@ class LogReader:
         fichier_log (str) : Chemin vers le fichier des logs à lire.
         """
 
-        regex = r"([A-Za-z]{3} \d{2} \d{2}:\d{2}:\d{2}) (\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}) .* (Invalid user|Failed password) (\w+) from (\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})"
+        regex =  r"([A-Za-z]{3} \d{2} \d{2}:\d{2}:\d{2}) .* (Invalid user|Failed password) (\w+) from (\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})"
 
+          
         try:
             with open(fichier_log, 'r') as f:
                 for ligne in f:
@@ -63,10 +64,11 @@ class LogReader:
 
                         # Accumuler les informations sous forme de dictionnaire dans une liste    
                         nouvelle_ligne = {
-                            'DateHeure' : date_heure,
-                            'Evenement' : evenement,
-                            'Utilisateur' : utilisateur,
-                            'AdresseIp' : adresse_ip
+                            'DateHeure': date_heure,
+                            'Evenement': evenement,
+                            'Utilisateur': utilisateur,
+                            'AdresseIp': adresse_ip        
+                           
                         }
                         self.lignes_extraites.append(nouvelle_ligne)
 
