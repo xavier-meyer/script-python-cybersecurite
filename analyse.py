@@ -16,6 +16,8 @@ def main():
     )
     parser.add_argument("--seuil", help="Seuil d'alerte pour les adresses IP suspectes", type=int, default=100)
     parser.add_argument("--intervalle", help="Intervalle de temps pour l'analyse des accès (par défaut '1min')", type=str, default="1min")
+    parser.add_argument("--notifier", help="Notifier les évènements critiques par e-mail", action="store_true")
+    parser.add_argument("--graph", help="Afficher un graphe des évenements critiques", action="store_true")
     #recuperer les parametres passées dans l'appel de mon script
     args = parser. parse_args()
 
@@ -29,7 +31,10 @@ def main():
     if fichiers_logs:
         for fichier_log in fichiers_logs:
             print(f"\nLecture du fichier : {fichier_log}")
-            lecteur.lire_et_extraire_logs(fichier_log) #lire et extraire les informations du fichier de logs
+
+        #lire et extraire les informations du fichier de logs
+        lecteur.lire_et_extraire_logs(fichier_log)
+        print("\nAnalyse des logs avec les méthodes traditionnelles...")
 
         # Créer le Dataframe une fois que tous les fichiers ont été lus
         lecteur.creer_dataframes()
@@ -41,13 +46,19 @@ def main():
         lignes_suspectes = analyseur.analyser_frequence_ips(intervalle_temps=args.intervalle, seuil_alerte=args.seuil)
 
         if lignes_suspectes:
-            print("Événements critiques détectés, envoi d'une notification par email...")
+            if args.graphe:
+                # Afficher un graphe des événements critiques
+                analyseur.afficher_evenements_par_date()
 
-        # Créer une instance de Notification avec le fichier de configuration
-            notification = Notification()
+            if args.notifier:
+                # Envoyer une notification par email si des événements critiques sont détectés
+                print("Événements critiques détectés, envoi d'une notification par email...") 
+            
+                # Créer une instance de Notification avec le fichier de configuration
+                notification = Notification()
 
-        # Envoyer la notification avec les événements critiques
-            notification.envoyer_notification_evenements_critiques(lignes_suspectes[:10])
+                # Envoyer la notification avec les événements critiques
+                notification.envoyer_notification_evenements_critiques(lignes_suspectes[:10])
         else:
             print("Aucun événement critique détecté.")
 
