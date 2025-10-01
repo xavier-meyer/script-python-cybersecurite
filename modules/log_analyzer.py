@@ -1,6 +1,8 @@
 
 import pandas as pd
 import matplotlib.pyplot as plt
+from datetime import datetime
+import sqlite3
 
 class LogAnalyzer:
     def __init__(self, df_logs):
@@ -79,3 +81,36 @@ class LogAnalyzer:
         plt.tight_layout()
         plt.show()
 
+    def persister_evenements_critique(self):
+        cn = sqlite3.connect('logs_analyses.db')
+
+        # Créer un curseur pour exécuter des requêtes SQL
+        cur = cn.cursor()
+
+        # Créer une table pour stocker les événements critiques, si elle n'existe pas déjà
+        cur.execute('''
+            CREATE TABLE IF NOT EXISTS evenement_suspect (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                date_heure DATETIME,
+                evenement TEXT,
+                utilisateur TEXT,
+                adresse_ip TEXT
+            )
+        ''')
+
+        # Sauvegarder les changements
+        cn.commit()
+
+        # Parcourir les logs et insérer chaque ligne dans la base de données
+        for index, ligne in self.df_logs.iterrows():
+            cur.execute('''
+                INSERT INTO evenement_suspect (date_heure, evenement, utilisateur, adresse_ip)
+                VALUES (?, ?, ?, ?)
+            ''', (ligne['DateHeure'].strftime('%Y-%m-%d %H:%M:%S'), ligne['Evenement'], 
+                    ligne['Utilisateur'], ligne['AdresseIP']))
+
+        # Sauvegarder les changements
+        cn.commit()
+        cn.close()
+
+    

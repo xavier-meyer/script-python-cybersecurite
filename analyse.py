@@ -18,6 +18,7 @@ def main():
     parser.add_argument("--intervalle", help="Intervalle de temps pour l'analyse des accès (par défaut '1min')", type=str, default="1min")
     parser.add_argument("--notifier", help="Notifier les évènements critiques par e-mail", action="store_true")
     parser.add_argument("--graph", help="Afficher un graphe des évenements critiques", action="store_true")
+    parser.add_argument("--persister", help="Persister les évènements critiques dans SQLite", action="store_true")
     #recuperer les parametres passées dans l'appel de mon script
     args = parser. parse_args()
 
